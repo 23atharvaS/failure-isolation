@@ -1,0 +1,72 @@
+import pytest
+
+from failiso.config import ConfigError, load_config, table_order
+
+
+def test_loads_tables_and_resolves_paths(project):
+    cfg = project({
+        "customers": {"rows": [{"customer_id": "1"}], "key": "customer_id"},
+        "orders": {
+            "rows": [{"order_id": "1", "customer_id": "1"}],
+            "key": "order_id",
+            "links": [{"column": "customer_id", "to": "customers"}],
+            "columns": {"order_id": {"type": "int"}},
+        },
+    })
+    tables = load_config(cfg)
+    assert tables["orders"].path == cfg.parent / "orders.csv"
+    assert tables["orders"].key == "order_id"
+    assert tables["orders"].links[0].column == "customer_id"
+    assert tables["orders"].links[0].to == "customers"
+    assert tables["orders"].columns == {"order_id": {"type": "int"}}
+    assert tables["customers"].links == []
+
+
+def test_order_puts_parents_first(project):
+    cfg = project({
+        "payments": {"rows": [{"payment_id": "1", "order_id": "1"}], "key": "payment_id",
+                     "links": [{"column": "order_id", "to": "orders"}]},
+        "orders": {"rows": [{"order_id": "1", "customer_id": "1"}], "key": "order_id",
+                   "links": [{"column": "customer_id", "to": "customers"}]},
+        "customers": {"rows": [{"customer_id": "1"}], "key": "customer_id"},
+    })
+    assert table_order(load_config(cfg)) == ["customers", "orders", "payments"]
+
+
+@pytest.mark.parametrize("spec, message", [
+    ({"a": {"rows": [{"id": "1"}], "key": "id", "links": [{"column": "id", "to": "b"}]}},
+     "unknown table 'b'"),
+    ({"a": {"rows": [{"id": "1", "b_id": "1"}], "key": "id", "links": [{"column": "b_id", "to": "b"}]},
+      "b": {"rows": [{"id": "1", "a_id": "1"}], "key": "id", "links": [{"column": "a_id", "to": "a"}]}},
+     "cycle"),
+    ({"a": {"rows": [{"id": "1"}]}}, "'key' is required"),
+    ({"a": {"rows": [{"id": "1"}], "key": "id", "links": [{"to": "a"}]}}, "each link needs"),
+    ({"a": {"rows": [{"id": "1"}], "key": "id", "columns": {"id": {"colour": "red"}}}}, "unknown rule"),
+    ({"a": {"rows": [{"id": "1"}], "key": "id", "columns": {"id": {"type": "bool"}}}}, "type must be one of"),
+    ({"a": {"rows": [{"id": "1"}], "key": "id", "columns": {"id": {"min": 0}}}}, "needs type int or float"),
+    ({"a": {"rows": [{"id": "1"}], "key": "id", "columns": {"id": {"required": "yes"}}}}, "must be true or false"),
+    ({"a": {"rows": [{"id": "1"}], "key": "id", "columns": {"id": {"allowed": "x"}}}}, "must be a list"),
+    ({"a": {"rows": [{"id": "1"}], "key": "id", "columns": {"id": {"regex": "("}}}}, "not a valid pattern"),
+])
+def test_bad_config_is_rejected(project, spec, message):
+    with pytest.raises(ConfigError, match=message):
+        load_config(project(spec))
+
+
+def test_invalid_json(tmp_path):
+    path = tmp_path / "config.json"
+    path.write_text("{not json", encoding="utf-8")
+    with pytest.raises(ConfigError, match="not valid JSON"):
+        load_config(path)
+
+
+def test_missing_tables(tmp_path):
+    path = tmp_path / "config.json"
+    path.write_text('{"tables": {}}', encoding="utf-8")
+    with pytest.raises(ConfigError, match="non-empty 'tables'"):
+        load_config(path)
+
+
+def test_missing_config_file(tmp_path):
+    with pytest.raises(ConfigError, match="cannot read config"):
+        load_config(tmp_path / "nope.json")
