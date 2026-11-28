@@ -1,0 +1,36 @@
+{
+  "tables": {
+    "customers": {
+      "file": "customers.csv",
+      "key": "customer_id",
+      "columns": {
+        "customer_id": {"type": "int"},
+        "email": {"type": "str", "required": true, "unique": true, "regex": "[^@\\s]+@[^@\\s]+\\.[a-z]+"},
+        "signup_date": {"type": "date", "required": true}
+      }
+    },
+    "orders": {
+      "file": "orders.csv",
+      "key": "order_id",
+      "links": [{"column": "customer_id", "to": "customers"}],
+      "columns": {
+        "order_id": {"type": "int"},
+        "customer_id": {"type": "int", "required": true},
+        "amount": {"type": "float", "required": true, "min": 0},
+        "status": {"allowed": ["paid", "pending", "refunded"]},
+        "order_date": {"type": "date"}
+      }
+    },
+    "payments": {
+      "file": "payments.csv",
+      "key": "payment_id",
+      "links": [{"column": "order_id", "to": "orders"}],
+      "columns": {
+        "payment_id": {"type": "int"},
+        "order_id": {"type": "int", "required": true},
+        "amount": {"type": "float", "required": true, "min": 0, "max": 10000},
+        "method": {"allowed": ["card", "upi", "netbanking"]}
+      }
+    }
+  }
+}
