@@ -1,4 +1,17 @@
-"""Write demo CSVs with planted bad rows, plus expected.json.
+"""
+make_sample.py
+
+Project: Failure Isolation in Linked Datasets
+Course: AAI/CPE/EE 551
+Authors: <Member 1>, <Member 2>, <Member 3>
+Date: December 2026
+
+Builds the synthetic demo data of a small online store: customers.csv
+(50 rows), orders.csv (150 rows) and payments.csv (200 rows), linked
+customers -> orders -> payments. A fixed random seed makes the files the same
+on every run. Known bad rows are planted on purpose (every failure type at
+least once), and expected.json lists exactly which rows should fail and which
+should be isolated, so the tests can check the tool's answer.
 
 Run: python sample/make_sample.py [out_dir]   (default: this folder)
 """
@@ -8,11 +21,13 @@ import random
 import sys
 from pathlib import Path
 
+# must match the "allowed" lists in config.json, or every row would fail
 STATUSES = ["paid", "pending", "refunded"]
 METHODS = ["card", "upi", "netbanking"]
 
 
 def write_csv(path, rows):
+    """Write a list of row dicts to a CSV file with a header line."""
     with open(path, "w", newline="", encoding="utf-8") as f:
         writer = csv.DictWriter(f, fieldnames=list(rows[0]))
         writer.writeheader()
@@ -20,15 +35,17 @@ def write_csv(path, rows):
 
 
 def split(rows, key, planted, link_column, bad_parents):
+    """Expected keys for one table: planted rows fail, other rows that link to a bad parent are isolated."""
     failed = sorted((r[key] for r in rows if r[key] in planted), key=int)
     isolated = sorted((r[key] for r in rows if r[key] not in planted and r[link_column] in bad_parents), key=int)
     return {"failed": failed, "isolated": isolated}
 
 
 def write_sample(out_dir):
+    """Write the three CSVs and expected.json into out_dir."""
     out_dir = Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
-    rng = random.Random(7)
+    rng = random.Random(7)  # fixed seed: the committed files and the tests must match
 
     customers = [
         {"customer_id": str(i), "name": f"Customer {i}", "email": f"user{i}@example.com",
@@ -69,6 +86,7 @@ def write_sample(out_dir):
                       "isolated": []},
         "orders": split(orders, "order_id", bad_orders, "customer_id", bad_customers),
     }
+    # a payment is isolated by a failed order and also by an order that was itself isolated
     bad_order_ids = set(expected["orders"]["failed"]) | set(expected["orders"]["isolated"])
     expected["payments"] = split(payments, "payment_id", bad_payments, "order_id", bad_order_ids)
 
@@ -78,5 +96,6 @@ def write_sample(out_dir):
     (out_dir / "expected.json").write_text(json.dumps(expected, indent=2) + "\n", encoding="utf-8")
 
 
+# lets the file be run as a script and also imported by the tests without writing files
 if __name__ == "__main__":
     write_sample(sys.argv[1] if len(sys.argv) > 1 else Path(__file__).parent)

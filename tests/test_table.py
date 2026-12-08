@@ -1,3 +1,14 @@
+"""
+test_table.py
+
+Project: Failure Isolation in Linked Datasets
+Course: AAI/CPE/EE 551
+Authors: <Member 1>, <Member 2>, <Member 3>
+Date: December 2026
+
+Tests for table.py: loading a CSV as text, errors for a missing file or
+missing columns, len(), str() and the key index of a LinkedTable.
+"""
 import pandas as pd
 import pytest
 
@@ -6,6 +17,7 @@ from failiso.table import LinkedTable
 
 
 def test_reads_every_value_as_text(project):
+    """Values are read as text: leading zeros stay and "NA" is not turned into a missing value."""
     cfg = project({"a": {"rows": [{"id": "007", "note": ""}, {"id": "8", "note": "NA"}], "key": "id"}})
     df = load_config(cfg)["a"].load()
     assert df["id"].tolist() == ["007", "8"]
@@ -13,6 +25,7 @@ def test_reads_every_value_as_text(project):
 
 
 def test_missing_file(project):
+    """load() raises ConfigError when the CSV file is missing."""
     cfg = project({"a": {"rows": [{"id": "1"}], "key": "id"}})
     (cfg.parent / "a.csv").unlink()
     with pytest.raises(ConfigError, match="file not found"):
@@ -20,12 +33,14 @@ def test_missing_file(project):
 
 
 def test_rule_column_not_in_csv(project):
+    """load() raises ConfigError when a rule names a column that is not in the CSV."""
     cfg = project({"a": {"rows": [{"id": "1"}], "key": "id", "columns": {"email": {"required": True}}}})
     with pytest.raises(ConfigError, match=r"not in CSV: \['email'\]"):
         load_config(cfg)["a"].load()
 
 
 def test_key_and_link_columns_must_exist(project):
+    """load() raises ConfigError when the key column is not in the CSV."""
     cfg = project({
         "p": {"rows": [{"id": "1"}], "key": "pid"},
         "c": {"rows": [{"id": "1"}], "key": "id", "links": [{"column": "p_id", "to": "p"}]},
@@ -35,6 +50,7 @@ def test_key_and_link_columns_must_exist(project):
 
 
 def test_len_and_str_before_and_after_load(project):
+    """len() and str() show 0 rows / not loaded before load(), and the row count after."""
     cfg = project({
         "customers": {"rows": [{"customer_id": "1"}, {"customer_id": "2"}], "key": "customer_id"},
         "orders": {"rows": [{"order_id": "10", "customer_id": "1"}], "key": "order_id",
@@ -52,6 +68,7 @@ def test_len_and_str_before_and_after_load(project):
 
 
 def test_key_index_groups_duplicate_keys():
+    """key_index maps each stripped key to all of its row indexes."""
     table = LinkedTable("a", "a.csv", "id", [Link("p_id", "p")], {})
     table.frame = pd.DataFrame([{"id": "1"}, {"id": " 2 "}, {"id": "1"}], dtype=str)
     assert table.key_index() == {"1": [0, 2], "2": [1]}

@@ -1,4 +1,20 @@
-"""python -m failiso run config.json --out results/"""
+"""
+__main__.py
+
+Project: Failure Isolation in Linked Datasets
+Course: AAI/CPE/EE 551
+Authors: <Member 1>, <Member 2>, <Member 3>
+Date: December 2026
+
+Command line entry point, a second way to run the tool besides main.ipynb:
+
+    python -m failiso run sample/config.json --out results
+
+It loads the dataset from the config, isolates failures, writes the outputs
+and prints a per-table summary. Exit code 0 means every row is clean, 1 means
+failures were found and 2 means the config or a CSV file is wrong (nothing is
+written in that case).
+"""
 import argparse
 import sys
 from pathlib import Path
@@ -9,6 +25,10 @@ from .report import counts, write_outputs
 
 
 def main(argv=None):
+    """Parse the arguments, run the isolation and return the exit code (0, 1 or 2).
+
+    argv: list of arguments; None means the real command line (tests pass a list).
+    """
     parser = argparse.ArgumentParser(prog="failiso", description="Quarantine bad records in linked CSV files.")
     commands = parser.add_subparsers(dest="command", required=True)
     run = commands.add_parser("run", help="check the tables described by a config file")
@@ -19,6 +39,7 @@ def main(argv=None):
     try:
         dataset = LinkedDataset.from_config(args.config).load()
     except ConfigError as e:
+        # stop before writing anything so a bad run never leaves half an output folder
         print(f"config error: {e}", file=sys.stderr)
         return 2
 
@@ -34,5 +55,6 @@ def main(argv=None):
     return 0 if all(c["failed"] + c["isolated"] == 0 for c in tally.values()) else 1
 
 
+# only runs when started with python -m failiso, not when a test imports main()
 if __name__ == "__main__":
     sys.exit(main())

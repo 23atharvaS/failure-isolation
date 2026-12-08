@@ -1,3 +1,14 @@
+"""
+test_sample.py
+
+Project: Failure Isolation in Linked Datasets
+Course: AAI/CPE/EE 551
+Authors: <Member 1>, <Member 2>, <Member 3>
+Date: December 2026
+
+End-to-end test on the sample data: the tool must quarantine exactly the
+rows planted in sample/make_sample.py, no more and no fewer.
+"""
 import json
 import runpy
 import shutil
@@ -12,6 +23,7 @@ KEYS = {"customers": "customer_id", "orders": "order_id", "payments": "payment_i
 
 
 def test_sample_quarantines_exactly_the_planted_rows(tmp_path):
+    """Every planted bad row fails and exactly the expected dependants are isolated."""
     runpy.run_path(str(SAMPLE / "make_sample.py"))["write_sample"](tmp_path)
     shutil.copy(SAMPLE / "config.json", tmp_path / "config.json")
     out = tmp_path / "results"
@@ -29,6 +41,7 @@ def test_sample_quarantines_exactly_the_planted_rows(tmp_path):
 
 
 def test_committed_sample_matches_generator(tmp_path):
+    """The committed sample files match what make_sample.py writes."""
     runpy.run_path(str(SAMPLE / "make_sample.py"))["write_sample"](tmp_path)
     assert json.loads((tmp_path / "expected.json").read_text(encoding="utf-8")) == \
         json.loads((SAMPLE / "expected.json").read_text(encoding="utf-8"))

@@ -1,3 +1,14 @@
+"""
+test_cli.py
+
+Project: Failure Isolation in Linked Datasets
+Course: AAI/CPE/EE 551
+Authors: <Member 1>, <Member 2>, <Member 3>
+Date: December 2026
+
+Tests for the command line in __main__.py: exit codes 0, 1 and 2, that a
+config error writes nothing, and that input files are never changed.
+"""
 import subprocess
 import sys
 from pathlib import Path
@@ -8,6 +19,7 @@ REPO = Path(__file__).resolve().parents[1]
 
 
 def shop(project, order_customer="1", customer_columns=None, link_to="customers"):
+    """Write a customers -> orders store with one row each; the arguments plant one problem."""
     return project({
         "customers": {"rows": [{"customer_id": "1", "email": "a@x.com"}], "key": "customer_id",
                       "columns": customer_columns or {"email": {"required": True}}},
@@ -17,10 +29,12 @@ def shop(project, order_customer="1", customer_columns=None, link_to="customers"
 
 
 def run(cfg, out):
+    """Run the command line on a config and return its exit code."""
     return main(["run", str(cfg), "--out", str(out)])
 
 
 def test_all_clean_exits_0(project, tmp_path, capsys):
+    """Clean data exits with 0, writes outputs and prints every table."""
     out = tmp_path / "results"
     assert run(shop(project), out) == 0
     assert (out / "clean" / "orders.csv").exists()
@@ -29,6 +43,7 @@ def test_all_clean_exits_0(project, tmp_path, capsys):
 
 
 def test_failures_exit_1(project, tmp_path):
+    """A broken link exits with 1 and shows up as a root in report.md."""
     out = tmp_path / "results"
     assert run(shop(project, order_customer="9"), out) == 1
     assert "- orders:10 (broken link customer_id -> customers) -> nothing else" in \
@@ -36,6 +51,7 @@ def test_failures_exit_1(project, tmp_path):
 
 
 def test_cycle_exits_2_and_writes_nothing(project, tmp_path, capsys):
+    """Links that form a cycle exit with 2 and leave no output folder."""
     cfg = project({"a": {"rows": [{"id": "1"}], "key": "id", "links": [{"column": "id", "to": "a"}]}})
     out = tmp_path / "results"
     assert run(cfg, out) == 2
@@ -44,18 +60,21 @@ def test_cycle_exits_2_and_writes_nothing(project, tmp_path, capsys):
 
 
 def test_unknown_table_exits_2(project, tmp_path):
+    """A link to a table not in the config exits with 2."""
     out = tmp_path / "results"
     assert run(shop(project, link_to="people"), out) == 2
     assert not out.exists()
 
 
 def test_missing_column_exits_2(project, tmp_path):
+    """A rule on a column that is not in the CSV exits with 2."""
     out = tmp_path / "results"
     assert run(shop(project, customer_columns={"phone": {"required": True}}), out) == 2
     assert not out.exists()
 
 
 def test_missing_csv_exits_2(project, tmp_path):
+    """A CSV file that does not exist exits with 2."""
     cfg = shop(project)
     (tmp_path / "orders.csv").unlink()
     out = tmp_path / "results"
@@ -64,6 +83,7 @@ def test_missing_csv_exits_2(project, tmp_path):
 
 
 def test_inputs_are_not_modified(project, tmp_path):
+    """The tool never writes to the input CSV files."""
     cfg = shop(project, order_customer="9")
     before = (tmp_path / "orders.csv").read_bytes()
     run(cfg, tmp_path / "results")
@@ -71,6 +91,7 @@ def test_inputs_are_not_modified(project, tmp_path):
 
 
 def test_runs_as_module(project, tmp_path):
+    """python -m failiso works as a real separate process."""
     result = subprocess.run(
         [sys.executable, "-m", "failiso", "run", str(shop(project)), "--out", str(tmp_path / "r")],
         cwd=REPO, capture_output=True, text=True,
