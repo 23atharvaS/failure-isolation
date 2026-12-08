@@ -1,7 +1,7 @@
 import pandas as pd
 
 from failiso.dataset import RowResult
-from failiso.report import counts, render_report, write_outputs
+from failiso.report import counts, plot_summary, render_report, write_outputs
 
 ROOT = "customers:1 (email missing)"
 
@@ -64,3 +64,18 @@ def test_empty_table_writes_headers_only(tmp_path):
     write_outputs(["a"], frames, {"a": []}, tmp_path)
     assert (tmp_path / "clean" / "a.csv").read_text().strip() == "id"
     assert (tmp_path / "quarantine" / "a.csv").read_text().strip() == "id,_status,_reason,_root"
+
+
+def test_write_outputs_saves_summary_chart(tmp_path):
+    order, frames, results = sample()
+    write_outputs(order, frames, results, tmp_path)
+    assert (tmp_path / "summary.png").read_bytes()[:8] == b"\x89PNG\r\n\x1a\n"
+
+
+def test_plot_summary_stacks_counts_per_table(tmp_path):
+    order, _, results = sample()
+    figure = plot_summary(order, results, tmp_path / "chart.png")
+    bars = figure.axes[0].patches
+    # 2 tables x 3 statuses, drawn clean, failed, isolated
+    assert [bar.get_height() for bar in bars] == [1, 1, 1, 0, 0, 1]
+    assert (tmp_path / "chart.png").exists()

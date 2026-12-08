@@ -2,6 +2,7 @@
 from collections import Counter
 
 import pandas as pd
+from matplotlib.figure import Figure
 
 
 def counts(results):
@@ -22,6 +23,24 @@ def write_outputs(order, frames, results, out_dir):
         bad["_root"] = ["; ".join(r.roots) for r in bad_rows]
         bad.to_csv(out_dir / "quarantine" / f"{name}.csv", index=False)
     (out_dir / "report.md").write_text(render_report(order, results), encoding="utf-8")
+    plot_summary(order, results, out_dir / "summary.png")
+
+
+def plot_summary(order, results, path):
+    tally = counts(results)
+    figure = Figure(figsize=(7, 4))
+    axes = figure.subplots()
+    bottom = [0] * len(order)
+    for status, colour in (("clean", "#4c9a6a"), ("failed", "#c8463d"), ("isolated", "#e8a33d")):
+        heights = [tally[name][status] for name in order]
+        axes.bar(order, heights, bottom=bottom, color=colour, label=status)
+        bottom = [b + h for b, h in zip(bottom, heights)]
+    axes.set_ylabel("rows")
+    axes.set_title("Rows per table")
+    axes.legend()
+    figure.tight_layout()
+    figure.savefig(path, dpi=120)
+    return figure
 
 
 def render_report(order, results):
