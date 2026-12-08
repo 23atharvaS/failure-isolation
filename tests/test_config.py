@@ -1,6 +1,6 @@
 import pytest
 
-from failiso.config import ConfigError, load_config, table_order
+from failiso.config import ConfigError, Link, load_config, table_order
 
 
 def test_loads_tables_and_resolves_paths(project):
@@ -70,3 +70,19 @@ def test_missing_tables(tmp_path):
 def test_missing_config_file(tmp_path):
     with pytest.raises(ConfigError, match="cannot read config"):
         load_config(tmp_path / "nope.json")
+
+
+def test_link_equality_and_str():
+    assert Link("customer_id", "customers") == Link("customer_id", "customers")
+    assert Link("customer_id", "customers") != Link("customer_id", "people")
+    assert Link("customer_id", "customers") != "customer_id -> customers"
+    assert str(Link("customer_id", "customers")) == "customer_id -> customers"
+
+
+def test_links_are_built_from_config(project):
+    cfg = project({
+        "customers": {"rows": [{"customer_id": "1"}], "key": "customer_id"},
+        "orders": {"rows": [{"order_id": "1", "customer_id": "1"}], "key": "order_id",
+                   "links": [{"column": "customer_id", "to": "customers"}]},
+    })
+    assert load_config(cfg)["orders"].links == [Link("customer_id", "customers")]

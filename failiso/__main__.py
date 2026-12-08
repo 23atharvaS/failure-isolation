@@ -3,9 +3,8 @@ import argparse
 import sys
 from pathlib import Path
 
-from .config import ConfigError, load_config, table_order
-from .loader import load_tables
-from .propagate import isolate
+from .config import ConfigError
+from .dataset import LinkedDataset
 from .report import counts, write_outputs
 
 
@@ -18,15 +17,14 @@ def main(argv=None):
     args = parser.parse_args(argv)
 
     try:
-        tables = load_config(args.config)
-        frames = load_tables(tables)
+        dataset = LinkedDataset.from_config(args.config).load()
     except ConfigError as e:
         print(f"config error: {e}", file=sys.stderr)
         return 2
 
-    order = table_order(tables)
-    results = isolate(tables, frames)
-    write_outputs(order, frames, results, args.out)
+    order = dataset.order()
+    results = dataset.isolate()
+    write_outputs(order, {name: dataset[name].frame for name in order}, results, args.out)
 
     tally = counts(results)
     for name in order:

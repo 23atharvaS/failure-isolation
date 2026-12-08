@@ -4,12 +4,12 @@ import pandas as pd
 import pytest
 
 from failiso.checks import row_failures
-from failiso.config import Table
+from failiso.table import LinkedTable
 
 
 def fails(rows, columns=None):
     df = pd.DataFrame(rows, dtype=str)
-    return row_failures(Table("t", Path("t.csv"), "id", [], columns or {}), df)
+    return row_failures(LinkedTable("t", Path("t.csv"), "id", [], columns or {}), df)
 
 
 def test_clean_rows_have_no_failures():

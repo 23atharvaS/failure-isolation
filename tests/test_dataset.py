@@ -2,18 +2,20 @@ from pathlib import Path
 
 import pandas as pd
 
-from failiso.config import Link, Table
-from failiso.propagate import isolate
+from failiso.config import Link
+from failiso.dataset import LinkedDataset, RowResult
+from failiso.table import LinkedTable
 
 EMAIL = {"email": {"required": True}}
 
 
 def run(spec):
     """spec: {name: (key, [(link_column, parent), ...], column_rules, rows)} -> {name: [(status, roots)]}"""
-    tables = {name: Table(name, Path(f"{name}.csv"), key, [Link(c, to) for c, to in links], columns)
+    tables = {name: LinkedTable(name, Path(f"{name}.csv"), key, [Link(c, to) for c, to in links], columns)
               for name, (key, links, columns, rows) in spec.items()}
-    frames = {name: pd.DataFrame(rows, dtype=str) for name, (_, _, _, rows) in spec.items()}
-    results = isolate(tables, frames)
+    for name, (_, _, _, rows) in spec.items():
+        tables[name].frame = pd.DataFrame(rows, dtype=str)
+    results = LinkedDataset(tables).isolate()
     return {name: [(r.status, r.roots) for r in rows] for name, rows in results.items()}
 
 
@@ -39,14 +41,12 @@ def test_bad_customer_isolates_orders_and_payments():
 
 def test_isolated_rows_get_the_dependency_reason():
     tables = {
-        "p": Table("p", Path("p.csv"), "id", [], EMAIL),
-        "c": Table("c", Path("c.csv"), "id", [Link("p_id", "p")], {}),
+        "p": LinkedTable("p", Path("p.csv"), "id", [], EMAIL),
+        "c": LinkedTable("c", Path("c.csv"), "id", [Link("p_id", "p")], {}),
     }
-    frames = {
-        "p": pd.DataFrame([{"id": "1", "email": ""}], dtype=str),
-        "c": pd.DataFrame([{"id": "5", "p_id": "1"}], dtype=str),
-    }
-    results = isolate(tables, frames)
+    tables["p"].frame = pd.DataFrame([{"id": "1", "email": ""}], dtype=str)
+    tables["c"].frame = pd.DataFrame([{"id": "5", "p_id": "1"}], dtype=str)
+    results = LinkedDataset(tables).isolate()
     assert results["p"][0].reasons == ["email missing"]
     assert results["c"][0].reasons == ["depends on failed record"]
 
@@ -113,3 +113,26 @@ def test_failed_row_without_key_uses_line_number():
         payments=[{"payment_id": "100", "order_id": "10"}],
     )
     assert out["customers"][1] == ("failed", ["customers:row 3 (customer_id missing)"])
+
+
+def test_dataset_len_str_and_getitem(project):
+    cfg = project({
+        "orders": {"rows": [{"order_id": "10", "customer_id": "1"}, {"order_id": "11", "customer_id": "1"}],
+                   "key": "order_id", "links": [{"column": "customer_id", "to": "customers"}]},
+        "customers": {"rows": [{"customer_id": "1"}], "key": "customer_id"},
+    })
+    dataset = LinkedDataset.from_config(cfg)
+    assert len(dataset) == 0
+    dataset.load()
+    assert len(dataset) == 3
+    assert dataset["orders"].name == "orders"
+    assert str(dataset) == ("customers: 1 rows, key customer_id, links none\n"
+                            "orders: 2 rows, key order_id, links customer_id -> customers")
+
+
+def test_row_result_str():
+    assert str(RowResult("clean")) == "clean"
+    failed = RowResult("failed", ["email missing", "duplicate key"], ["customers:5 (email missing, duplicate key)"])
+    assert str(failed) == "failed: email missing; duplicate key (root: customers:5 (email missing, duplicate key))"
+    isolated = RowResult("isolated", ["depends on failed record"], ["a:1 (x missing)", "b:2 (y missing)"])
+    assert str(isolated) == "isolated: depends on failed record (root: a:1 (x missing); b:2 (y missing))"

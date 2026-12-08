@@ -1,6 +1,6 @@
 import pandas as pd
 
-from failiso.propagate import RowResult
+from failiso.dataset import RowResult
 from failiso.report import counts, render_report, write_outputs
 
 ROOT = "customers:1 (email missing)"

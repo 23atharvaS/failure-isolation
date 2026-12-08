@@ -1,7 +1,6 @@
 """Load the JSON config and check it is valid."""
 import json
 import re
-from dataclasses import dataclass, field
 from graphlib import CycleError, TopologicalSorter
 from pathlib import Path
 
@@ -13,22 +12,23 @@ class ConfigError(Exception):
     pass
 
 
-@dataclass
 class Link:
-    column: str
-    to: str
+    def __init__(self, column, to):
+        self.column = column
+        self.to = to
 
+    def __eq__(self, other):
+        if not isinstance(other, Link):
+            return NotImplemented
+        return (self.column, self.to) == (other.column, other.to)
 
-@dataclass
-class Table:
-    name: str
-    path: Path
-    key: str
-    links: list = field(default_factory=list)
-    columns: dict = field(default_factory=dict)
+    def __str__(self):
+        return f"{self.column} -> {self.to}"
 
 
 def load_config(config_path):
+    from .table import LinkedTable  # imported here because table.py imports ConfigError from this module
+
     config_path = Path(config_path)
     try:
         raw = json.loads(config_path.read_text(encoding="utf-8"))
@@ -59,7 +59,7 @@ def load_config(config_path):
             raise ConfigError(f"table '{name}': 'columns' must be an object")
         for column, rules in columns.items():
             _check_rules(name, column, rules)
-        tables[name] = Table(name, config_path.parent / t["file"], t["key"], links, columns)
+        tables[name] = LinkedTable(name, config_path.parent / t["file"], t["key"], links, columns)
 
     for t in tables.values():
         for link in t.links:
