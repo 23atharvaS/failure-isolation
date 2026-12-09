@@ -112,10 +112,10 @@ You need Python 3.14 and Git. If you already have them, start at step 3.
    (If you use Python 3.12 or 3.13 instead, replace `3.14` with your version in step 4.)
 2. Install Git from https://git-scm.com/download/win (the default options are fine).
 3. Open **Command Prompt**: press the Windows key, type `cmd`, press Enter.
-4. Run these commands one at a time (replace `<GitHub repository URL>` with this repository's URL):
+4. Run these commands one at a time:
 
    ```
-   git clone <GitHub repository URL> failure-isolation
+   git clone https://github.com/23atharvaS/failure-isolation.git failure-isolation
    cd failure-isolation
    py -3.14 -m venv .venv
    .venv\Scripts\activate.bat
@@ -176,10 +176,10 @@ You need Python 3.14 and Git. If you already have them, start at step 3.
 2. Install Git: open Terminal and run `git --version`. If Git is missing, macOS offers to install the
    Command Line Developer Tools; click **Install**.
 3. Open **Terminal** (Applications > Utilities > Terminal).
-4. Run these commands one at a time (replace `<GitHub repository URL>` with this repository's URL):
+4. Run these commands one at a time:
 
    ```
-   git clone <GitHub repository URL> failure-isolation
+   git clone https://github.com/23atharvaS/failure-isolation.git failure-isolation
    cd failure-isolation
    python3.14 -m venv .venv
    source .venv/bin/activate
@@ -290,17 +290,17 @@ always required and duplicate keys always fail. See `sample/config.json`:
 
 | Name | Email | Stevens ID |
 |---|---|---|
-| <Member 1 name> | <Member 1 email> | <Member 1 Stevens ID> |
-| <Member 2 name> | <Member 2 email> | <Member 2 Stevens ID> |
-| <Member 3 name> | <Member 3 email> | <Member 3 Stevens ID> |
+| Atharva Sawant | <Member 1 email> | <Member 1 Stevens ID> |
+| Kevin Mudaliar | <Member 2 email> | <Member 2 Stevens ID> |
+| Drishti Parekh | <Member 3 email> | <Member 3 Stevens ID> |
 
 ## Main contributions
 
 | Member | Main contributions |
 |---|---|
-| <Member 1 name> | <Member 1 contributions> |
-| <Member 2 name> | <Member 2 contributions> |
-| <Member 3 name> | <Member 3 contributions> |
+| Atharva Sawant | <Member 1 contributions> |
+| Kevin Mudaliar | <Member 2 contributions> |
+| Drishti Parekh | <Member 3 contributions> |
 
 ## Project Video
 

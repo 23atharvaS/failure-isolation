@@ -3,7 +3,7 @@ test_sample.py
 
 Project: Failure Isolation in Linked Datasets
 Course: AAI/CPE/EE 551
-Authors: <Member 1>, <Member 2>, <Member 3>
+Authors: Atharva Sawant, Kevin Mudaliar, Drishti Parekh
 Date: December 2026
 
 End-to-end test on the sample data: the tool must quarantine exactly the

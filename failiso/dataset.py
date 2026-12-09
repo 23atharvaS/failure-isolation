@@ -3,7 +3,7 @@ dataset.py
 
 Project: Failure Isolation in Linked Datasets
 Course: AAI/CPE/EE 551
-Authors: <Member 1>, <Member 2>, <Member 3>
+Authors: Atharva Sawant, Kevin Mudaliar, Drishti Parekh
 Date: December 2026
 
 Defines LinkedDataset, the whole set of linked tables, and RowResult, the

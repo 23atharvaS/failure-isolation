@@ -3,7 +3,7 @@ test_table.py
 
 Project: Failure Isolation in Linked Datasets
 Course: AAI/CPE/EE 551
-Authors: <Member 1>, <Member 2>, <Member 3>
+Authors: Atharva Sawant, Kevin Mudaliar, Drishti Parekh
 Date: December 2026
 
 Tests for table.py: loading a CSV as text, errors for a missing file or

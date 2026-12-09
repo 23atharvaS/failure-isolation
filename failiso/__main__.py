@@ -3,7 +3,7 @@ __main__.py
 
 Project: Failure Isolation in Linked Datasets
 Course: AAI/CPE/EE 551
-Authors: <Member 1>, <Member 2>, <Member 3>
+Authors: Atharva Sawant, Kevin Mudaliar, Drishti Parekh
 Date: December 2026
 
 Command line entry point, a second way to run the tool besides main.ipynb:

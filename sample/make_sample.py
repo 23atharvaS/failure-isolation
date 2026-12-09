@@ -3,7 +3,7 @@ make_sample.py
 
 Project: Failure Isolation in Linked Datasets
 Course: AAI/CPE/EE 551
-Authors: <Member 1>, <Member 2>, <Member 3>
+Authors: Atharva Sawant, Kevin Mudaliar, Drishti Parekh
 Date: December 2026
 
 Builds the synthetic demo data of a small online store: customers.csv
