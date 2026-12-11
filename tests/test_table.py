@@ -46,11 +46,10 @@ def test_key_and_link_columns_must_exist(project):
         "c": {"rows": [{"id": "1"}], "key": "id", "links": [{"column": "p_id", "to": "p"}]},
     })
     tables = load_config(cfg)
-    # p: the config says the key is "pid", but the CSV has no "pid" column, so load() must fail
+    # Check that load() fails when the key "pid" is missing from the CSV file.
     with pytest.raises(ConfigError, match=r"not in CSV: \['pid'\]"):
         tables["p"].load()
-    # c: the key column is fine, but the link column "p_id" is missing,
-    # so load() must fail here too (this is the new case for link columns)
+    # Check that load() fails when the key column exists but the link column "p_id" is missing.
     with pytest.raises(ConfigError, match=r"table 'c'.*not in CSV: \['p_id'\]"):
         tables["c"].load()
 
