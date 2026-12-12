@@ -1,0 +1,34 @@
+{
+  "tables": {
+    "customers": {
+      "file": "customers.csv",
+      "key": "customer_id",
+      "columns": {
+        "customer_id": {"regex": "[0-9a-f]{32}"},
+        "customer_zip_code_prefix": {"required": true, "regex": "[0-9]{5}"},
+        "customer_state": {"required": true, "allowed": ["AC", "AL", "AM", "AP", "BA", "CE", "DF", "ES", "GO", "MA", "MG", "MS", "MT", "PA", "PB", "PE", "PI", "PR", "RJ", "RN", "RO", "RR", "RS", "SC", "SE", "SP", "TO"]}
+      }
+    },
+    "orders": {
+      "file": "orders.csv",
+      "key": "order_id",
+      "links": [{"column": "customer_id", "to": "customers"}],
+      "columns": {
+        "order_id": {"regex": "[0-9a-f]{32}"},
+        "order_status": {"required": true, "allowed": ["approved", "canceled", "created", "delivered", "invoiced", "processing", "shipped", "unavailable"]},
+        "order_purchase_timestamp": {"required": true, "regex": "\\d{4}-\\d{2}-\\d{2} \\d{2}:\\d{2}:\\d{2}"},
+        "order_approved_at": {"required": true, "regex": "\\d{4}-\\d{2}-\\d{2} \\d{2}:\\d{2}:\\d{2}"}
+      }
+    },
+    "payments": {
+      "file": "payments.csv",
+      "key": "payment_id",
+      "links": [{"column": "order_id", "to": "orders"}],
+      "columns": {
+        "payment_type": {"required": true, "allowed": ["boleto", "credit_card", "debit_card", "voucher"]},
+        "payment_installments": {"type": "int", "required": true, "min": 1},
+        "payment_value": {"type": "float", "required": true, "min": 0}
+      }
+    }
+  }
+}

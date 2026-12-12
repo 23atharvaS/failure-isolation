@@ -54,6 +54,8 @@ that names your CSV files (paths are relative to the config file), then either c
 first code cell of `main.ipynb` to your config path, or run
 `python -m failiso run path/to/your_config.json --out results`.
 
+For this project, we used the Brazilian E-Commerce Public Dataset by Olist (https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce), which is available under the CC BY-NC-SA 4.0 license. The data/olist/ folder contains a small subset of the original dataset, with approximately 300 rows per table, created using the data/olist/make_subset.py script. To run the failure isolation tool on this dataset, use the command python -m failiso run data/olist/config.json --out results/olist.
+
 ## Project file/module structure
 
 ```
