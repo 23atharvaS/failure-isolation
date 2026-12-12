@@ -69,6 +69,7 @@ failure-isolation/
 │   ├── table.py             class LinkedTable (one CSV table: load, own_failures, key_index, __len__, __str__)
 │   ├── dataset.py           class LinkedDataset (all tables, isolate, __getitem__, __len__, __str__) and RowResult
 │   └── report.py            counts, render_report, write_outputs, plot_summary (outputs and matplotlib chart)
+├── data/olist/              small subset of the real Olist dataset, its config.json and make_subset.py
 ├── sample/
 │   ├── make_sample.py       our script that generates the synthetic sample data
 │   ├── config.json          describes the three sample tables and their rules
@@ -76,7 +77,7 @@ failure-isolation/
 │   ├── orders.csv           sample input
 │   ├── payments.csv         sample input
 │   └── expected.json        rows that should fail / be isolated (used by the tests)
-├── tests/                   pytest tests (69 tests)
+├── tests/                   pytest tests (71 tests)
 │   ├── conftest.py          fixture that writes tiny CSVs and a config for a test
 │   ├── test_checks.py       per-row checks
 │   ├── test_config.py       config loading, validation, Link == and str
@@ -85,6 +86,7 @@ failure-isolation/
 │   ├── test_report.py       outputs, report text and chart
 │   ├── test_cli.py          command line exit codes
 │   └── test_sample.py       end-to-end run on the sample data against expected.json
+│   ├── test_olist.py        end-to-end run on the real Olist subset
 ├── requirements.txt         Python libraries to install
 ├── pytest.ini               pytest settings (test folder, import path)
 └── README.md                this file
@@ -158,7 +160,7 @@ You need Python 3.14 and Git. If you already have them, start at step 3.
    python -m pytest
    ```
 
-   The last line should say `69 passed`.
+   The last line should say `71 passed`.
 8. Optional, the command line version of the same run:
 
    ```
@@ -220,7 +222,7 @@ You need Python 3.14 and Git. If you already have them, start at step 3.
    python -m pytest
    ```
 
-   The last line should say `69 passed`.
+   The last line should say `71 passed`.
 8. Optional, the command line version:
 
    ```
@@ -256,7 +258,7 @@ always required and duplicate keys always fail. See `sample/config.json`:
 | 1 | Two meaningful classes with constructors, attributes, methods, instance objects, and a relationship | `LinkedTable` (`failiso/table.py`): `__init__(name, path, key, links, columns)`, attributes `name`, `path`, `key`, `links`, `columns`, `frame`, methods `load()`, `own_failures()`, `key_index()`. `LinkedDataset` (`failiso/dataset.py`): `__init__(tables)`, `from_config()`, `load()`, `order()`, `isolate()`. **Composition:** a `LinkedDataset` holds a dict of `LinkedTable` objects (and each `LinkedTable` holds `Link` objects). Instances are created in `main.ipynb` (`dataset = LinkedDataset.from_config(CONFIG).load()`). |
 | 2 | Two meaningful functions that solve the problem | `checks.row_failures()` (per-row checks), `config.load_config()` (read and validate the config), `config.table_order()` (parents-first order), `report.render_report()`, `report.write_outputs()`, `report.plot_summary()` |
 | 3 | Two advanced libraries doing real work | **pandas**: `LinkedTable.load()` reads each CSV with `pd.read_csv`; `report.write_outputs()` splits rows with a boolean mask and writes CSVs; `main.ipynb` shows tables and the counts DataFrame. **matplotlib**: `report.plot_summary()` draws the stacked bar chart saved as `results/summary.png` and shown in `main.ipynb`. |
-| 4 | Two exception-handling scenarios and two pytest tests | `ConfigError` is raised for invalid JSON / unreadable config (`config.load_config`, catches `OSError`, `json.JSONDecodeError`), for a link cycle (`config.table_order`, catches `graphlib.CycleError`), and for a missing or unreadable CSV or missing columns (`LinkedTable.load`, catches `pd.errors.ParserError`, `EmptyDataError`, `UnicodeDecodeError`). `checks._column_failures` catches `ValueError` from `checks._parse` to report a wrong type instead of crashing. `__main__.main` catches `ConfigError` and exits with code 2. The three "Error handling" sections at the end of `main.ipynb` show this: a config that links to an unknown table and a config that points to a missing CSV file (both raise `ConfigError`, which the notebook catches with `try/except` and prints), and bad values inside a CSV, which are quarantined instead of crashing the program.  **69 pytest tests** in `tests/`. |
+| 4 | Two exception-handling scenarios and two pytest tests | `ConfigError` is raised for invalid JSON / unreadable config (`config.load_config`, catches `OSError`, `json.JSONDecodeError`), for a link cycle (`config.table_order`, catches `graphlib.CycleError`), and for a missing or unreadable CSV or missing columns (`LinkedTable.load`, catches `pd.errors.ParserError`, `EmptyDataError`, `UnicodeDecodeError`). `checks._column_failures` catches `ValueError` from `checks._parse` to report a wrong type instead of crashing. `__main__.main` catches `ConfigError` and exits with code 2. The three "Error handling" sections at the end of `main.ipynb` show this: a config that links to an unknown table and a config that points to a missing CSV file (both raise `ConfigError`, which the notebook catches with `try/except` and prints), and bad values inside a CSV, which are quarantined instead of crashing the program.  **71 pytest tests** in `tests/`. |
 | 5 | Meaningful data I/O | Reads `sample/config.json` (`config.load_config`) and the CSV files (`LinkedTable.load`); writes clean/quarantine CSVs, `report.md` and `summary.png` (`report.write_outputs`, `report.plot_summary`); `sample/make_sample.py` writes the sample CSVs and `expected.json`. |
 | 6 | Two loops and two if statements | `for` loops: `LinkedDataset.isolate()` (tables, rows, links), `checks._column_failures()`, `LinkedTable.key_index()`, `report.write_outputs()`. `if` statements: `LinkedDataset.isolate()` (`if not value`, `if matches is None`, `if reasons / elif roots / else`), `checks._column_failures()`, `checks._parse()`, `LinkedTable.load()`. |
 | 7 | Two mutable and two immutable types | Mutable: `list` (`RowResult.reasons`, `RowResult.roots`, `LinkedTable.links`), `dict` (`LinkedDataset.tables`, `LinkedTable.key_index()`), `set` (`config.TYPES`, `config.RULES`). Immutable: `str` (keys, reasons, root messages), `int` (counts, row indexes), `tuple` (`(status, colour)` pairs in `report.plot_summary`, `(self.column, self.to)` in `Link.__eq__`). |
