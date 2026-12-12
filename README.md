@@ -296,7 +296,7 @@ always required and duplicate keys always fail. See `sample/config.json`:
 |---|---|---|
 | Atharva Sawant | <Member 1 email> | <Member 1 Stevens ID> |
 | Kevin Mudaliar | <Member 2 email> | <Member 2 Stevens ID> |
-| Drishti Parekh | <Member 3 email> | <Member 3 Stevens ID> |
+| Drishti Parekh | dparekh8@stevens.edu | 20044025 |
 
 ## Main contributions
 
@@ -304,7 +304,7 @@ always required and duplicate keys always fail. See `sample/config.json`:
 |---|---|
 | Atharva Sawant | <Member 1 contributions> |
 | Kevin Mudaliar | <Member 2 contributions> |
-| Drishti Parekh | <Member 3 contributions> |
+| Drishti Parekh | Fixed the link-column test in tests/test_table.py; added the missing CSV error example to the notebook and updated the README; created a table and chart to compare the impact of different failures; added the Olist dataset subset along with its configuration and generation script; wrote tests for the Olist dataset in tests/test_olist.py |
 
 ## Project Video
 
