@@ -50,8 +50,11 @@ class LinkedTable:
         try:
             # every cell is read as text so "007" stays "007"; the checks parse types themselves
             frame = pd.read_csv(self.path, dtype=str, keep_default_na=False).fillna("")
-        except (pd.errors.ParserError, pd.errors.EmptyDataError, UnicodeDecodeError) as e:
-            raise ConfigError(f"table '{self.name}': cannot read {self.path}: {e}")
+        except UnicodeDecodeError as e:
+            # Do not guess an encoding, since that could silently change names or other values.
+            raise ConfigError(f"table '{self.name}': {self.path} is not UTF-8") from e
+        except (pd.errors.ParserError, pd.errors.EmptyDataError) as e:
+            raise ConfigError(f"table '{self.name}': cannot read {self.path}: {e}") from e
         needed = [self.key] + [link.column for link in self.links] + list(self.columns)
         # dict.fromkeys removes repeats but keeps the order for a readable message
         missing = [column for column in dict.fromkeys(needed) if column not in frame.columns]

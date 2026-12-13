@@ -32,6 +32,17 @@ def test_missing_file(project):
         load_config(cfg)["a"].load()
 
 
+def test_latin1_csv_reports_its_encoding(tmp_path):
+    """A Latin-1 CSV names the file and encoding problem instead of failing in pandas."""
+    path = tmp_path / "latin1.csv"
+    path.write_bytes("id,name\n1,café\n".encode("latin-1"))
+    table = LinkedTable("people", path, "id")
+    with pytest.raises(ConfigError) as error:
+        table.load()
+    assert str(path) in str(error.value)
+    assert "not UTF-8" in str(error.value)
+
+
 def test_rule_column_not_in_csv(project):
     """load() raises ConfigError when a rule names a column that is not in the CSV."""
     cfg = project({"a": {"rows": [{"id": "1"}], "key": "id", "columns": {"email": {"required": True}}}})
