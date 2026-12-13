@@ -123,7 +123,7 @@ The command prints clean, failed, and isolated counts. `--summary-json` also wri
 | Part 1 (20) and Part 2 (10) | The tables above map each required component to code. |
 | Code quality (20) | `main.ipynb` is the entry point; named modules separate config, checks, data, and reporting. Descriptive names, docstrings, comments, and the config → load → isolate → report flow keep the code readable. |
 | README and completeness (8) | This file includes the data source, structure, environment, kernel, setup, run steps, requirement mapping, and team details. |
-| Video (12) | One 3–4 minute project video: a 1–2 minute pitch followed by about 2 minutes of live program demonstration. See [Project Video](#project-video). |
+| Video (12) | [Project Video](https://youtu.be/BEiTHIqBPBw) (3–4 minutes): a 1–2 minute pitch followed by about 2 minutes of live program demonstration. |
 
 ## Team
 
