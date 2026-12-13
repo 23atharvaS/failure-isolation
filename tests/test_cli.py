@@ -113,3 +113,18 @@ def test_header_only_csv_runs_as_module(tmp_path):
     assert result.returncode == 0, result.stderr
     assert (out / "clean" / "empty.csv").read_text(encoding="utf-8").strip() == "id"
     assert (out / "quarantine" / "empty.csv").read_text(encoding="utf-8").strip() == "id,_status,_reason,_root"
+
+
+def test_quiet_keeps_exit_codes_without_printing(project, tmp_path, capsys):
+    """Quiet runs still return 0, 1 or 2, but print nothing to either stream."""
+    cfg = shop(project)
+    assert main(["run", str(cfg), "--out", str(tmp_path / "clean"), "--quiet"]) == 0
+    assert capsys.readouterr() == ("", "")
+
+    cfg = shop(project, order_customer="9")
+    assert main(["run", str(cfg), "--out", str(tmp_path / "bad"), "--quiet"]) == 1
+    assert capsys.readouterr() == ("", "")
+
+    cfg = shop(project, link_to="people")
+    assert main(["run", str(cfg), "--out", str(tmp_path / "invalid"), "--quiet"]) == 2
+    assert capsys.readouterr() == ("", "")

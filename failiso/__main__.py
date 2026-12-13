@@ -34,13 +34,15 @@ def main(argv=None):
     run = commands.add_parser("run", help="check the tables described by a config file")
     run.add_argument("config", type=Path, help="path to the JSON config")
     run.add_argument("--out", type=Path, default=Path("results"), help="output folder (default: results)")
+    run.add_argument("--quiet", action="store_true", help="suppress command output")
     args = parser.parse_args(argv)
 
     try:
         dataset = LinkedDataset.from_config(args.config).load()
     except ConfigError as e:
         # stop before writing anything so a bad run never leaves half an output folder
-        print(f"config error: {e}", file=sys.stderr)
+        if not args.quiet:
+            print(f"config error: {e}", file=sys.stderr)
         return 2
 
     order = dataset.order()
@@ -48,10 +50,11 @@ def main(argv=None):
     write_outputs(order, {name: dataset[name].frame for name in order}, results, args.out)
 
     tally = counts(results)
-    for name in order:
-        c = tally[name]
-        print(f"{name:<15} clean {c['clean']:>6}   failed {c['failed']:>6}   isolated {c['isolated']:>6}")
-    print(f"results written to {args.out}")
+    if not args.quiet:
+        for name in order:
+            c = tally[name]
+            print(f"{name:<15} clean {c['clean']:>6}   failed {c['failed']:>6}   isolated {c['isolated']:>6}")
+        print(f"results written to {args.out}")
     return 0 if all(c["failed"] + c["isolated"] == 0 for c in tally.values()) else 1
 
 

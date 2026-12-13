@@ -229,6 +229,9 @@ You need Python 3.14 and Git. If you already have them, start at step 3.
    python -m failiso run sample/config.json --out results
    ```
 
+For a command-line run that writes the same files and returns the same exit code without printing,
+add `--quiet` after the config path.
+
 ## Config format
 
 Each table needs a `file` (CSV path, relative to the config file) and a `key` (the column that
