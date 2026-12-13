@@ -231,6 +231,8 @@ You need Python 3.14 and Git. If you already have them, start at step 3.
 
 For a command-line run that writes the same files and returns the same exit code without printing,
 add `--quiet` after the config path.
+Add `--summary-json` to also write `results/summary.json` with clean, failed and isolated counts
+for each table. Both options can be used together.
 
 ## Config format
 

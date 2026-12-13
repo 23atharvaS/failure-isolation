@@ -11,6 +11,7 @@ safe to use, quarantine/<table>.csv with the bad rows and why they are bad,
 report.md with per-table counts and how far each root failure spread, and
 summary.png, a stacked bar chart of clean, failed and isolated rows per table.
 """
+import json
 from collections import Counter
 
 import pandas as pd
@@ -23,12 +24,13 @@ def counts(results):
     return {name: Counter(r.status for r in rows) for name, rows in results.items()}
 
 
-def write_outputs(order, frames, results, out_dir):
+def write_outputs(order, frames, results, out_dir, summary_json=False):
     """Write clean and quarantine CSVs, report.md and summary.png into out_dir.
 
     order: table names, parents first.
     frames: {table name: DataFrame of its rows}.
     results: {table name: [RowResult per row]} from LinkedDataset.isolate().
+    summary_json: also write per-table counts to summary.json when True.
     """
     for sub in ("clean", "quarantine"):
         (out_dir / sub).mkdir(parents=True, exist_ok=True)
@@ -45,6 +47,13 @@ def write_outputs(order, frames, results, out_dir):
         bad.to_csv(out_dir / "quarantine" / f"{name}.csv", index=False)
     (out_dir / "report.md").write_text(render_report(order, results), encoding="utf-8")
     plot_summary(order, results, out_dir / "summary.png")
+    if summary_json:
+        tally = counts(results)
+        summary = {
+            name: {status: tally[name][status] for status in ("clean", "failed", "isolated")}
+            for name in order
+        }
+        (out_dir / "summary.json").write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8")
 
 
 def plot_summary(order, results, path):

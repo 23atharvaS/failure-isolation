@@ -35,6 +35,7 @@ def main(argv=None):
     run.add_argument("config", type=Path, help="path to the JSON config")
     run.add_argument("--out", type=Path, default=Path("results"), help="output folder (default: results)")
     run.add_argument("--quiet", action="store_true", help="suppress command output")
+    run.add_argument("--summary-json", action="store_true", help="write per-table counts to summary.json")
     args = parser.parse_args(argv)
 
     try:
@@ -47,7 +48,8 @@ def main(argv=None):
 
     order = dataset.order()
     results = dataset.isolate()
-    write_outputs(order, {name: dataset[name].frame for name in order}, results, args.out)
+    write_outputs(order, {name: dataset[name].frame for name in order}, results, args.out,
+                  summary_json=args.summary_json)
 
     tally = counts(results)
     if not args.quiet:

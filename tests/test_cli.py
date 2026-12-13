@@ -39,6 +39,7 @@ def test_all_clean_exits_0(project, tmp_path, capsys):
     out = tmp_path / "results"
     assert run(shop(project), out) == 0
     assert (out / "clean" / "orders.csv").exists()
+    assert not (out / "summary.json").exists()
     printed = capsys.readouterr().out
     assert "customers" in printed and "orders" in printed
 
@@ -128,3 +129,22 @@ def test_quiet_keeps_exit_codes_without_printing(project, tmp_path, capsys):
     cfg = shop(project, link_to="people")
     assert main(["run", str(cfg), "--out", str(tmp_path / "invalid"), "--quiet"]) == 2
     assert capsys.readouterr() == ("", "")
+
+
+def test_summary_json_reports_every_status(project, tmp_path):
+    """The optional JSON summary counts clean, failed and isolated rows."""
+    cfg = project({
+        "customers": {"rows": [{"customer_id": "1"}], "key": "customer_id"},
+        "orders": {"rows": [{"order_id": "10", "customer_id": "9"}], "key": "order_id",
+                   "links": [{"column": "customer_id", "to": "customers"}]},
+        "payments": {"rows": [{"payment_id": "100", "order_id": "10"}], "key": "payment_id",
+                     "links": [{"column": "order_id", "to": "orders"}]},
+    })
+    out = tmp_path / "results"
+    assert main(["run", str(cfg), "--out", str(out), "--summary-json"]) == 1
+    summary = json.loads((out / "summary.json").read_text(encoding="utf-8"))
+    assert summary == {
+        "customers": {"clean": 1, "failed": 0, "isolated": 0},
+        "orders": {"clean": 0, "failed": 1, "isolated": 0},
+        "payments": {"clean": 0, "failed": 0, "isolated": 1},
+    }
