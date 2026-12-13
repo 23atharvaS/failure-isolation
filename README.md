@@ -294,7 +294,7 @@ always required and duplicate keys always fail. See `sample/config.json`:
 
 | Name | Email | Stevens ID |
 |---|---|---|
-| Atharva Sawant | <Member 1 email> | <Member 1 Stevens ID> |
+| Atharva Sawant | asawant10@stevens.edu | 20041461 |
 | Kevin Mudaliar | <Member 2 email> | <Member 2 Stevens ID> |
 | Drishti Parekh | dparekh8@stevens.edu | 20044025 |
 
