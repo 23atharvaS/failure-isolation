@@ -302,7 +302,7 @@ always required and duplicate keys always fail. See `sample/config.json`:
 
 | Member | Main contributions |
 |---|---|
-| Atharva Sawant | <Member 1 contributions> |
+| Atharva Sawant | Built config validation, CSV loading, row checks, and failure propagation through linked tables; added clean and quarantine CSV outputs, reports, the command-line interface, and the summary chart; created the synthetic sample data and end-to-end tests; refactored the code into LinkedTable and LinkedDataset classes; wrote the main notebook, setup instructions, and requirement mapping. |
 | Kevin Mudaliar | <Member 2 contributions> |
 | Drishti Parekh | Fixed the link-column test in tests/test_table.py; added the missing CSV error example to the notebook and updated the README; created a table and chart to compare the impact of different failures; added the Olist dataset subset along with its configuration and generation script; wrote tests for the Olist dataset in tests/test_olist.py |
 
