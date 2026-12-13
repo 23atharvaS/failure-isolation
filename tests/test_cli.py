@@ -9,6 +9,7 @@ Date: December 2026
 Tests for the command line in __main__.py: exit codes 0, 1 and 2, that a
 config error writes nothing, and that input files are never changed.
 """
+import json
 import subprocess
 import sys
 from pathlib import Path
@@ -97,3 +98,18 @@ def test_runs_as_module(project, tmp_path):
         cwd=REPO, capture_output=True, text=True,
     )
     assert result.returncode == 0, result.stderr
+
+
+def test_header_only_csv_runs_as_module(tmp_path):
+    """A table with no data rows exits cleanly and writes both CSV headers."""
+    (tmp_path / "empty.csv").write_text("id\n", encoding="utf-8")
+    cfg = tmp_path / "config.json"
+    cfg.write_text(json.dumps({"tables": {"empty": {"file": "empty.csv", "key": "id"}}}), encoding="utf-8")
+    out = tmp_path / "results"
+    result = subprocess.run(
+        [sys.executable, "-m", "failiso", "run", str(cfg), "--out", str(out)],
+        cwd=REPO, capture_output=True, text=True,
+    )
+    assert result.returncode == 0, result.stderr
+    assert (out / "clean" / "empty.csv").read_text(encoding="utf-8").strip() == "id"
+    assert (out / "quarantine" / "empty.csv").read_text(encoding="utf-8").strip() == "id,_status,_reason,_root"
