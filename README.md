@@ -77,7 +77,7 @@ failure-isolation/
 │   ├── orders.csv           sample input
 │   ├── payments.csv         sample input
 │   └── expected.json        rows that should fail / be isolated (used by the tests)
-├── tests/                   pytest tests (71 tests)
+├── tests/                   pytest tests (75 tests)
 │   ├── conftest.py          fixture that writes tiny CSVs and a config for a test
 │   ├── test_checks.py       per-row checks
 │   ├── test_config.py       config loading, validation, Link == and str
@@ -85,8 +85,8 @@ failure-isolation/
 │   ├── test_dataset.py      failure propagation, LinkedDataset len/str/[], RowResult str
 │   ├── test_report.py       outputs, report text and chart
 │   ├── test_cli.py          command line exit codes
-│   └── test_sample.py       end-to-end run on the sample data against expected.json
-│   ├── test_olist.py        end-to-end run on the real Olist subset
+│   ├── test_sample.py       end-to-end run on the sample data against expected.json
+│   └── test_olist.py        end-to-end run on the real Olist subset
 ├── requirements.txt         Python libraries to install
 ├── pytest.ini               pytest settings (test folder, import path)
 └── README.md                this file
@@ -141,7 +141,7 @@ You need Python 3.14 and Git. If you already have them, start at step 3.
    Your browser opens `main.ipynb`. Check that the top right corner shows the kernel
    **Python (failiso)**; if it does not, click **Kernel > Change Kernel...** and choose
    **Python (failiso)**. Then click **Run > Run All Cells**. All cells finish in a few seconds; the
-   last cells show the report, the chart and the two error-handling examples. To stop Jupyter, close
+   last cells show the report, the chart and the three error-handling examples. To stop Jupyter, close
    the browser tab and press `Ctrl+C` twice in the Command Prompt.
 
    *Alternative: VS Code.* Install VS Code and its **Python** and **Jupyter** extensions. Click
@@ -160,7 +160,7 @@ You need Python 3.14 and Git. If you already have them, start at step 3.
    python -m pytest
    ```
 
-   The last line should say `71 passed`.
+   The last line should say `75 passed`.
 8. Optional, the command line version of the same run:
 
    ```
@@ -222,12 +222,14 @@ You need Python 3.14 and Git. If you already have them, start at step 3.
    python -m pytest
    ```
 
-   The last line should say `71 passed`.
+   The last line should say `75 passed`.
 8. Optional, the command line version:
 
    ```
    python -m failiso run sample/config.json --out results
    ```
+
+## Command-line options
 
 For a command-line run that writes the same files and returns the same exit code without printing,
 add `--quiet` after the config path.
@@ -263,7 +265,7 @@ always required and duplicate keys always fail. See `sample/config.json`:
 | 1 | Two meaningful classes with constructors, attributes, methods, instance objects, and a relationship | `LinkedTable` (`failiso/table.py`): `__init__(name, path, key, links, columns)`, attributes `name`, `path`, `key`, `links`, `columns`, `frame`, methods `load()`, `own_failures()`, `key_index()`. `LinkedDataset` (`failiso/dataset.py`): `__init__(tables)`, `from_config()`, `load()`, `order()`, `isolate()`. **Composition:** a `LinkedDataset` holds a dict of `LinkedTable` objects (and each `LinkedTable` holds `Link` objects). Instances are created in `main.ipynb` (`dataset = LinkedDataset.from_config(CONFIG).load()`). |
 | 2 | Two meaningful functions that solve the problem | `checks.row_failures()` (per-row checks), `config.load_config()` (read and validate the config), `config.table_order()` (parents-first order), `report.render_report()`, `report.write_outputs()`, `report.plot_summary()` |
 | 3 | Two advanced libraries doing real work | **pandas**: `LinkedTable.load()` reads each CSV with `pd.read_csv`; `report.write_outputs()` splits rows with a boolean mask and writes CSVs; `main.ipynb` shows tables and the counts DataFrame. **matplotlib**: `report.plot_summary()` draws the stacked bar chart saved as `results/summary.png` and shown in `main.ipynb`. |
-| 4 | Two exception-handling scenarios and two pytest tests | `ConfigError` is raised for invalid JSON / unreadable config (`config.load_config`, catches `OSError`, `json.JSONDecodeError`), for a link cycle (`config.table_order`, catches `graphlib.CycleError`), and for a missing or unreadable CSV or missing columns (`LinkedTable.load`, catches `pd.errors.ParserError`, `EmptyDataError`, `UnicodeDecodeError`). `checks._column_failures` catches `ValueError` from `checks._parse` to report a wrong type instead of crashing. `__main__.main` catches `ConfigError` and exits with code 2. The three "Error handling" sections at the end of `main.ipynb` show this: a config that links to an unknown table and a config that points to a missing CSV file (both raise `ConfigError`, which the notebook catches with `try/except` and prints), and bad values inside a CSV, which are quarantined instead of crashing the program.  **71 pytest tests** in `tests/`. |
+| 4 | Two exception-handling scenarios and two pytest tests | `ConfigError` is raised for invalid JSON / unreadable config (`config.load_config`, catches `OSError`, `json.JSONDecodeError`), for a link cycle (`config.table_order`, catches `graphlib.CycleError`), and for a missing or unreadable CSV or missing columns (`LinkedTable.load`, catches `pd.errors.ParserError`, `EmptyDataError`, `UnicodeDecodeError`). `checks._column_failures` catches `ValueError` from `checks._parse` to report a wrong type instead of crashing. `__main__.main` catches `ConfigError` and exits with code 2. The three "Error handling" sections at the end of `main.ipynb` show this: a config that links to an unknown table and a config that points to a missing CSV file (both raise `ConfigError`, which the notebook catches with `try/except` and prints), and bad values inside a CSV, which are quarantined instead of crashing the program.  **75 pytest tests** in `tests/`. |
 | 5 | Meaningful data I/O | Reads `sample/config.json` (`config.load_config`) and the CSV files (`LinkedTable.load`); writes clean/quarantine CSVs, `report.md` and `summary.png` (`report.write_outputs`, `report.plot_summary`); `sample/make_sample.py` writes the sample CSVs and `expected.json`. |
 | 6 | Two loops and two if statements | `for` loops: `LinkedDataset.isolate()` (tables, rows, links), `checks._column_failures()`, `LinkedTable.key_index()`, `report.write_outputs()`. `if` statements: `LinkedDataset.isolate()` (`if not value`, `if matches is None`, `if reasons / elif roots / else`), `checks._column_failures()`, `checks._parse()`, `LinkedTable.load()`. |
 | 7 | Two mutable and two immutable types | Mutable: `list` (`RowResult.reasons`, `RowResult.roots`, `LinkedTable.links`), `dict` (`LinkedDataset.tables`, `LinkedTable.key_index()`), `set` (`config.TYPES`, `config.RULES`). Immutable: `str` (keys, reasons, root messages), `int` (counts, row indexes), `tuple` (`(status, colour)` pairs in `report.plot_summary`, `(self.column, self.to)` in `Link.__eq__`). |
@@ -300,7 +302,7 @@ always required and duplicate keys always fail. See `sample/config.json`:
 | Name | Email | Stevens ID |
 |---|---|---|
 | Atharva Sawant | asawant10@stevens.edu | 20041461 |
-| Kevin Mudaliar | <Member 2 email> | <Member 2 Stevens ID> |
+| Kevin Mudaliar | kmudalia@stevens.edu | 20043335 |
 | Drishti Parekh | dparekh8@stevens.edu | 20044025 |
 
 ## Main contributions
@@ -308,9 +310,10 @@ always required and duplicate keys always fail. See `sample/config.json`:
 | Member | Main contributions |
 |---|---|
 | Atharva Sawant | Built config validation, CSV loading, row checks, and failure propagation through linked tables; added clean and quarantine CSV outputs, reports, the command-line interface, and the summary chart; created the synthetic sample data and end-to-end tests; refactored the code into LinkedTable and LinkedDataset classes; wrote the main notebook, setup instructions, and requirement mapping. |
-| Kevin Mudaliar | <Member 2 contributions> |
+| Kevin Mudaliar | Improved CSV errors for files that are not UTF-8 and added a Latin-1 test; covered header-only tables through the command line; added `--quiet` and `--summary-json` options with tests and documentation; checked setup, tests, and notebook execution from a fresh Windows clone and corrected the README instructions. |
 | Drishti Parekh | Fixed the link-column test in tests/test_table.py; added the missing CSV error example to the notebook and updated the README; created a table and chart to compare the impact of different failures; added the Olist dataset subset along with its configuration and generation script; wrote tests for the Olist dataset in tests/test_olist.py |
 
 ## Project Video
 
-YouTube (unlisted): <YouTube unlisted link>
+The team will record one demo of the full project after the implementation and checks are complete.
+The unlisted YouTube link will be added before submission.
